@@ -10,11 +10,14 @@ import {
   generateSession,
   getGuideNotes,
   getNotePool,
+  getPianoKeyboard,
   getStaffReferenceNotes,
   isAnswerCorrect,
   isValidNote,
   ledgerLineSteps,
   makeNote,
+  midiNumber,
+  noteFromMidi,
   noteId,
   noteLabel,
   positionDescription,
@@ -27,6 +30,7 @@ import { createAudioEngine } from './audio.js';
 
 const STORAGE_KEY = 'facile.bass-clef.v1';
 const BOTTOM_LINE_STEP = absoluteStep(makeNote('Sol', 2));
+const MINIMUM_MIDI = midiNumber(makeNote('Mi', 2));
 const DEFAULT_SETTINGS = { profile: 'bass', level: 'beginner', length: 10, dailyGoal: 20, sound: true };
 const VIEW_TITLES = {
   training: 'Bonjour, prêt à lire ?',
@@ -100,6 +104,8 @@ let session = null;
 let currentView = 'training';
 let selectedGuideNote = null;
 let guideLabels = true;
+let audioUnlocked = false;
+let audioPromptShown = false;
 const audioEngine = createAudioEngine(() => {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) throw new Error('AUDIO_UNAVAILABLE');
@@ -272,6 +278,25 @@ function renderSummary() {
   </div>`;
 }
 
+function renderPianoKeyboard(activeNote) {
+  const keys = getPianoKeyboard();
+  const whiteKeys = keys.filter((key) => !key.black);
+  const activeMidi = midiNumber(activeNote);
+  const whiteWidth = 100 / whiteKeys.length;
+  const whiteHtml = whiteKeys.map(({ note, midi }) => {
+    const current = midi === activeMidi;
+    return `<button type="button" class="piano-key piano-white${current ? ' is-current' : ''}" data-action="play-key" data-midi="${midi}" aria-label="Écouter ${escapeHtml(spokenNoteLabel(note))}" aria-pressed="${current}"><span>${escapeHtml(note.name)}</span><small>${note.octave}</small></button>`;
+  }).join('');
+  const blackHtml = keys.filter((key) => key.black).map(({ note, midi }) => {
+    const current = midi === activeMidi;
+    const whiteBefore = whiteKeys.filter((key) => key.midi < midi).length;
+    const left = Number((whiteBefore * whiteWidth).toFixed(3));
+    const width = Number((whiteWidth * 0.62).toFixed(3));
+    return `<button type="button" class="piano-key piano-black${current ? ' is-current' : ''}" style="left:${left}%;width:${width}%" data-action="play-key" data-midi="${midi}" aria-label="Écouter ${escapeHtml(spokenNoteLabel(note))}" aria-pressed="${current}"></button>`;
+  }).join('');
+  return `<div class="piano-scroll"><div class="piano-keyboard"><div class="piano-white-keys" style="grid-template-columns:repeat(${whiteKeys.length},1fr)">${whiteHtml}</div>${blackHtml}</div></div>`;
+}
+
 function renderExercise() {
   const profile = PROFILES[settings.profile];
   const level = LEVELS[settings.level];
@@ -299,6 +324,10 @@ function renderExercise() {
       <div class="staff-bottom"><span>Do4 = do central</span><button class="hint-button" data-action="hint" ${session.answered ? 'disabled' : ''}>${icon('bulb')} Indice <kbd>H</kbd></button></div>
       ${session.hint ? `<div class="hint-box">${icon('bulb')}<span>${escapeHtml(staffHint(note))}</span></div>` : ''}
     </div>
+    <section class="piano-panel" aria-label="Clavier de piano">
+      <div class="piano-panel-heading"><span>Clavier · Mi2 – Fa4</span><span>Fréquences réelles · timbre grand piano synthétisé</span></div>
+      ${renderPianoKeyboard(note)}
+    </section>
     <div class="question-row"><div class="question-copy"><h3>Quelle est cette note ?</h3><p>${settings.level === 'advanced' ? 'Choisis son nom et son altération en français.' : 'Choisis son nom dans la nomenclature française.'}</p></div><span class="key-hint">Touches 1 à 7</span></div>
     ${renderAccidentalPicker()}
     ${renderAnswerButtons(note)}
@@ -351,6 +380,7 @@ function recordAnswer(note, correct) {
 
 function submitAnswer(name) {
   if (!session || session.finished || session.answered || !NOTE_NAMES.includes(name)) return;
+  void unlockAudio();
   const note = currentNote();
   const answer = { name, accidental: settings.level === 'advanced' ? session.accidental : 0 };
   const correct = isAnswerCorrect(note, answer, LEVELS[settings.level].accidentals);
@@ -382,14 +412,16 @@ function nextNote() {
   session.hint = false;
   session.noteStartedAt = Date.now();
   renderAll();
+  requestAutoPlay();
 }
 
 function startSession(pool = null, weights = {}) {
+  const customPool = pool?.length ? pool.filter((note) => midiNumber(note) >= MINIMUM_MIDI) : null;
   const notes = generateSession({
     profile: settings.profile,
     level: settings.level,
     length: settings.length,
-    pool: pool?.length ? pool : undefined,
+    pool: customPool?.length ? customPool : undefined,
     weights
   });
   session = {
@@ -403,10 +435,11 @@ function startSession(pool = null, weights = {}) {
     finished: false,
     startedAt: Date.now(),
     noteStartedAt: Date.now(),
-    custom: Boolean(pool?.length)
+    custom: Boolean(customPool?.length)
   };
   currentView = 'training';
   renderAll();
+  requestAutoPlay();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -598,6 +631,7 @@ function playTone(value, duration = 0.5, volume = 0.1, delay = 0, type = 'sine')
 }
 
 function audioErrorMessage(error) {
+  if (error.code === 'NOTE_TOO_LOW') return 'Les fréquences réelles commencent au Mi2. Choisis une note de ce registre ou plus aiguë.';
   if (error.code === 'AUDIO_BLOCKED') {
     return 'Le son est bloqué par le navigateur. Sur iPhone, désactive le mode Silence, augmente le volume, puis réessaie.';
   }
@@ -605,20 +639,52 @@ function audioErrorMessage(error) {
   return 'La lecture audio a échoué. Touche à nouveau « Écouter » pour réessayer.';
 }
 
-async function playNote(note) {
+async function unlockAudio(showErrors = false) {
+  if (audioUnlocked) return true;
+  try {
+    await audioEngine.unlock();
+    audioUnlocked = true;
+    return true;
+  } catch (error) {
+    if (showErrors) showToast(audioErrorMessage(error));
+    return false;
+  }
+}
+
+function highlightPlayedKey(note) {
+  document.querySelectorAll('.piano-key.is-playing').forEach((key) => key.classList.remove('is-playing'));
+  const key = document.querySelector(`.piano-key[data-midi="${midiNumber(note)}"]`);
+  if (!key) return;
+  key.classList.add('is-playing');
+  setTimeout(() => key.classList.remove('is-playing'), 1400);
+}
+
+async function playNote(note, { automatic = false } = {}) {
   if (!settings.sound) {
-    showToast('Active les sons avec le bouton en haut à droite pour écouter les notes.');
+    if (!automatic) showToast('Active les sons avec le bouton en haut à droite pour écouter les notes.');
     return;
   }
   try {
-    const preview = await audioEngine.playNote(frequency(note));
-    const transposition = preview.octaves
-      ? ` — aperçu ${preview.octaves} ${plural(preview.octaves, 'octave')} au-dessus pour le haut-parleur`
-      : '';
-    showToast(`${noteLabel(note)} : lecture${transposition}. Si besoin, désactive le mode Silence et augmente le volume.`);
+    await audioEngine.playNote(frequency(note));
+    audioUnlocked = true;
+    highlightPlayedKey(note);
+    if (!automatic) showToast(`${noteLabel(note)} : lecture piano à la fréquence réelle. Si besoin, désactive le mode Silence et augmente le volume.`);
   } catch (error) {
+    if (automatic && !audioUnlocked) {
+      if (!audioPromptShown) {
+        audioPromptShown = true;
+        showToast('Touche « Écouter » pour activer le son. Ensuite, chaque nouvelle note sera lue automatiquement.');
+      }
+      return;
+    }
     showToast(audioErrorMessage(error));
   }
+}
+
+function requestAutoPlay() {
+  const note = currentNote();
+  if (!note || !settings.sound || (!audioUnlocked && audioPromptShown)) return;
+  void playNote(note, { automatic: true });
 }
 
 function playFeedback(correct) {
@@ -667,6 +733,11 @@ function handleAction(action, button) {
     case 'listen-guide':
       if (selectedGuideNote) void playNote(selectedGuideNote);
       break;
+    case 'play-key': {
+      const midi = Number(button.dataset.midi);
+      if (Number.isInteger(midi) && midi >= 0 && midi <= 127) void playNote(noteFromMidi(midi));
+      break;
+    }
     case 'accidental':
       if (session && !session.answered) {
         session.accidental = Number(button.dataset.value);
@@ -692,7 +763,11 @@ function handleAction(action, button) {
       settings.sound = !settings.sound;
       saveState();
       renderHeader();
-      if (settings.sound) void playTone(660, 0.15, 0.05).catch(() => {});
+      if (settings.sound) {
+        void unlockAudio(true).then((unlocked) => {
+          if (unlocked) void playTone(660, 0.15, 0.05).catch(() => {});
+        });
+      }
       showToast(settings.sound ? 'Sons activés.' : 'Sons coupés.');
       break;
     case 'toggle-guide-labels':

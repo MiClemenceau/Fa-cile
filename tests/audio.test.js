@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAudioEngine, previewTransposition } from '../src/audio.js';
+import { createAudioEngine, MINIMUM_NOTE_FREQUENCY } from '../src/audio.js';
+import { frequency, makeNote } from '../src/music.js';
 
 function fakeContext(initialState = 'running') {
   const oscillators = [];
@@ -51,34 +52,47 @@ function fakeContext(initialState = 'running') {
   return { context, oscillators, gains };
 }
 
-test('les graves sont transposés par octaves jusqu’à une fréquence audible', () => {
-  const low = previewTransposition(41.203);
-  assert.equal(low.octaves, 2);
-  assert.ok(Math.abs(low.frequency - 164.812) < 0.000001);
-  assert.deepEqual(previewTransposition(98), { frequency: 196, octaves: 1 });
-  assert.deepEqual(previewTransposition(220), { frequency: 220, octaves: 0 });
-  assert.throws(() => previewTransposition(0), RangeError);
+test('le registre audio commence au Mi2 et refuse les fréquences inférieures', async () => {
+  assert.ok(Math.abs(MINIMUM_NOTE_FREQUENCY - 82.406889) < 0.00001);
+  const fake = fakeContext();
+  const engine = createAudioEngine(() => fake.context);
+  await assert.rejects(engine.playNote(MINIMUM_NOTE_FREQUENCY / 2), (error) => error.code === 'NOTE_TOO_LOW');
+  await assert.rejects(engine.playNote(0), RangeError);
+  assert.equal(fake.oscillators.length, 0);
 });
 
-test('la lecture reprend un AudioContext iOS interrupted et synchronise les harmoniques', async () => {
+test('le piano utilise la fréquence réelle, huit harmoniques et un sustain', async () => {
   const fake = fakeContext('interrupted');
   const engine = createAudioEngine(() => fake.context);
-  const preview = await engine.playNote(41.203);
+  const value = frequency(makeNote('Mi', 2));
+  const result = await engine.playNote(value);
+  assert.equal(result.frequency, value);
+  assert.equal(result.octaves, 0);
   assert.equal(fake.context.resumeCalls, 1);
-  assert.equal(preview.octaves, 2);
-  assert.equal(fake.oscillators.length, 3);
-  assert.deepEqual(fake.oscillators.map((oscillator) => oscillator.type), ['triangle', 'sine', 'sine']);
-  assert.ok(Math.abs(fake.oscillators[0].frequency.value - preview.frequency) < 0.000001);
-  assert.ok(Math.abs(fake.oscillators[1].frequency.value - preview.frequency * 2) < 0.000001);
-  assert.ok(Math.abs(fake.oscillators[2].frequency.value - preview.frequency * 3) < 0.000001);
+  assert.equal(fake.oscillators.length, 8);
+  assert.equal(fake.oscillators[0].frequency.value, value);
+  assert.deepEqual(fake.oscillators.map((oscillator) => oscillator.type), ['triangle', 'sine', 'sine', 'sine', 'sine', 'sine', 'sine', 'sine']);
+  assert.ok(Math.abs(fake.oscillators[1].frequency.value - value * 2 * (1 + 0.00025 * 4)) < 0.000001);
   assert.ok(fake.oscillators.every((oscillator) => oscillator.startedAt === 12));
-  assert.ok(fake.oscillators.every((oscillator) => oscillator.stoppedAt > oscillator.startedAt));
+  assert.ok(fake.oscillators.every((oscillator) => oscillator.stoppedAt === 13.65));
+  const envelope = fake.gains[0].gain.events;
+  assert.ok(envelope.some(([type, , time]) => type === 'set' && time === 12.85));
+  assert.ok(envelope.some(([type, , time]) => type === 'ramp' && time === 13.55));
   for (const oscillator of fake.oscillators) oscillator.onended();
   assert.ok(fake.oscillators.every((oscillator) => oscillator.disconnected));
   assert.ok(fake.gains.every((gain) => gain.disconnected));
 });
 
-test('les retours sonores courts ne sont pas transposés', async () => {
+test('unlock reprend un contexte iOS interrupted une seule fois', async () => {
+  const fake = fakeContext('interrupted');
+  const engine = createAudioEngine(() => fake.context);
+  await engine.unlock();
+  await engine.unlock();
+  assert.equal(fake.context.resumeCalls, 1);
+  assert.equal(fake.context.state, 'running');
+});
+
+test('les retours sonores courts conservent leur fréquence et leur délai', async () => {
   const fake = fakeContext();
   const engine = createAudioEngine(() => fake.context);
   await engine.playTone(660, 0.12, 0.045, 0.09);

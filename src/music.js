@@ -6,10 +6,10 @@ export const PROFILES = {
     id: 'bass',
     label: 'Basse',
     longLabel: 'Basse / contrebasse',
-    description: 'Le registre grave, de la corde de Mi à l’aigu de la portée.',
-    min: { name: 'Mi', octave: 1, accidental: 0 },
+    description: 'Le registre grave, à partir du Mi2 jusqu’à l’aigu de la portée.',
+    min: { name: 'Mi', octave: 2, accidental: 0 },
     max: { name: 'La', octave: 3, accidental: 0 },
-    rangeLabel: 'Mi1 – La3'
+    rangeLabel: 'Mi2 – La3'
   },
   baritone: {
     id: 'baritone',
@@ -112,6 +112,35 @@ export function midiNumber(note) {
 
 export function frequency(note) {
   return 440 * 2 ** ((midiNumber(note) - 69) / 12);
+}
+
+const BLACK_KEY_SPELLINGS = {
+  1: { name: 'Do', accidental: 1 },
+  3: { name: 'Ré', accidental: 1 },
+  6: { name: 'Fa', accidental: 1 },
+  8: { name: 'Sol', accidental: 1 },
+  10: { name: 'La', accidental: 1 }
+};
+
+export function noteFromMidi(midi) {
+  if (!Number.isInteger(midi) || midi < 0 || midi > 127) throw new RangeError('Note MIDI invalide');
+  const octave = Math.floor(midi / 12) - 1;
+  const pitchClass = ((midi % 12) + 12) % 12;
+  const naturalName = NOTE_NAMES.find((name) => PITCH_CLASS_BY_NAME[STEP_BY_NAME[name]] === pitchClass);
+  if (naturalName) return makeNote(naturalName, octave);
+  const spelling = BLACK_KEY_SPELLINGS[pitchClass];
+  return makeNote(spelling.name, octave, spelling.accidental);
+}
+
+export function getPianoKeyboard(start = makeNote('Mi', 2), end = makeNote('Fa', 4)) {
+  const first = midiNumber(start);
+  const last = midiNumber(end);
+  if (first > last) throw new RangeError('Clavier invalide');
+  return Array.from({ length: last - first + 1 }, (_, index) => {
+    const midi = first + index;
+    const note = noteFromMidi(midi);
+    return { note, midi, black: note.accidental !== 0 };
+  });
 }
 
 export function comparePitch(a, b) {
