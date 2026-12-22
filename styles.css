@@ -687,15 +687,9 @@ strong {
 }
 
 .bass-clef-body {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.bass-clef-dot {
   fill: currentColor;
+  fill-rule: evenodd;
+  stroke: none;
 }
 
 .note-group .note-head {

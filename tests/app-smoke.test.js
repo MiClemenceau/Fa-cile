@@ -44,9 +44,9 @@ test('l’application démarre et termine un cycle réponse → sauvegarde → n
   await import('../src/app.js');
 
   assert.match(element('#exercise-content').innerHTML, /answer-button/);
-  assert.match(element('#exercise-content').innerHTML, /bass-clef-upper-dot/);
+  assert.match(element('#exercise-content').innerHTML, /data-upper-dot-y/);
   assert.match(element('#guide-staff').innerHTML, /guide-note/);
-  assert.match(element('#guide-staff').innerHTML, /bass-clef-lower-dot/);
+  assert.match(element('#guide-staff').innerHTML, /data-lower-dot-y/);
   assert.equal(element('#french-scale').textContent, 'do – ré – mi – fa – sol – la – si – do');
   assert.match(element('#progress-content').innerHTML, /Notes travaillées/);
   assert.equal(element('#session-counter').textContent, 'Note 1 sur 10');
