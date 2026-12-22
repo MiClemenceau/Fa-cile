@@ -1,5 +1,54 @@
 # Fa·cile
 
-Application web interactive pour apprendre à lire à vue les notes en clé de Fa, avec la nomenclature française **do – ré – mi – fa – sol – la – si – do**.
+Application web autonome pour apprendre à lire à vue les notes en clé de Fa, avec des registres de travail pour la basse/contrebasse et le baryton.
 
-Le projet est en cours d’initialisation. L’application destinée aux registres basse/contrebasse et baryton sera ajoutée dans une pull request.
+## Fonctionnalités
+
+- Portée en clé de Fa dessinée en SVG, avec lignes supplémentaires et altérations.
+- Trois niveaux : lignes et espaces, registre étendu, puis dièses et bémols.
+- Nomenclature française partout : do – ré – mi – fa – sol – la – si – do.
+- Profils Basse/contrebasse (Mi1–La3) et Baryton (Fa2–Fa4). Les chiffres indiquent uniquement l’octave en notation scientifique, où Do4 est le do central.
+- Sessions de 5, 10 ou 20 notes, correction immédiate, indices et écoute synthétisée avec Web Audio.
+- Réponses au clavier : touches 1 à 7 pour les notes, H pour un indice, L pour écouter et Entrée pour continuer.
+- Au niveau avancé : 8 pour naturel, 9 pour dièse et 0 pour bémol.
+- Statistiques locales, série quotidienne, précision par note et sessions ciblant les difficultés.
+- Guide interactif des lignes, espaces et lignes supplémentaires.
+- Interface responsive, sans dépendance ni service externe.
+
+## Lancer l’application
+
+Prérequis : Node.js 22 ou une version récente équivalente.
+
+```bash
+npm start
+```
+
+Ouvrir ensuite `http://127.0.0.1:5173`. Le serveur écoute uniquement sur la boucle locale. Pour changer le port :
+
+```bash
+PORT=8080 npm start
+```
+
+Il est aussi possible de servir le dossier avec un serveur statique classique. Les modules JavaScript doivent être servis en HTTP plutôt qu’ouverts via `file://`.
+
+## Vérifications
+
+```bash
+npm test
+npm run check
+```
+
+Les tests couvrent la correspondance des notes sur la portée, les lignes supplémentaires, les hauteurs MIDI et fréquences, les registres, les altérations, la génération des sessions et la série quotidienne.
+
+## Sauvegarde
+
+Les réglages et la progression sont stockés dans le `localStorage` du navigateur, sous la clé `facile.bass-clef.v1`. Aucune donnée n’est envoyée à un serveur. Le bouton de réinitialisation dans les réglages efface cette progression.
+
+## Structure
+
+- `index.html` : structure et navigation.
+- `styles.css` : interface responsive.
+- `src/music.js` : moteur musical pur et testable.
+- `src/app.js` : interactions, audio, sessions et persistance.
+- `tests/music.test.js` : tests unitaires Node.js.
+- `server.mjs` : petit serveur statique local sans dépendance.

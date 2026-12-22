@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+function createElement(selector) {
+  return {
+    selector,
+    innerHTML: '',
+    textContent: '',
+    hidden: false,
+    disabled: false,
+    open: false,
+    dataset: {},
+    style: { setProperty(name, value) { this[name] = value; } },
+    classList: { add() {}, remove() {}, toggle() {} },
+    setAttribute() {},
+    addEventListener() {},
+    showModal() { this.open = true; },
+    close() { this.open = false; },
+    getBoundingClientRect() { return { left: 0, right: 500, top: 0, bottom: 500 }; }
+  };
+}
+
+test('l’application démarre et termine un cycle réponse → sauvegarde → note suivante', async () => {
+  const elements = new Map();
+  const listeners = {};
+  const saved = [];
+  const element = (selector) => {
+    if (!elements.has(selector)) elements.set(selector, createElement(selector));
+    return elements.get(selector);
+  };
+
+  globalThis.document = {
+    title: '',
+    querySelector: element,
+    querySelectorAll: () => [],
+    addEventListener: (type, listener) => { listeners[type] = listener; }
+  };
+  globalThis.window = { scrollTo() {}, confirm: () => true };
+  globalThis.localStorage = {
+    getItem: () => null,
+    setItem: (key, value) => saved.push({ key, value: JSON.parse(value) })
+  };
+
+  await import('../src/app.js');
+
+  assert.match(element('#exercise-content').innerHTML, /answer-button/);
+  assert.match(element('#guide-staff').innerHTML, /guide-note/);
+  assert.equal(element('#french-scale').textContent, 'do – ré – mi – fa – sol – la – si – do');
+  assert.match(element('#progress-content').innerHTML, /Notes travaillées/);
+  assert.equal(element('#session-counter').textContent, 'Note 1 sur 10');
+
+  const clickAction = (action, extra = {}) => {
+    const button = { dataset: { action, ...extra }, disabled: false };
+    listeners.click({ target: { closest: (selector) => selector === '[data-action]' ? button : null } });
+  };
+
+  clickAction('answer', { note: 'Do' });
+  assert.match(element('#exercise-content').innerHTML, /feedback (success|error)/);
+  assert.equal(saved.at(-1).value.stats.total, 1);
+
+  clickAction('next');
+  assert.equal(element('#session-counter').textContent, 'Note 2 sur 10');
+  assert.doesNotMatch(element('#exercise-content').innerHTML, /feedback (success|error)/);
+});
