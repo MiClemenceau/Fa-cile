@@ -20,14 +20,45 @@ function createElement(selector) {
   };
 }
 
-test('l’application démarre et termine un cycle réponse → sauvegarde → note suivante', async () => {
+test('l’application répond, avance et joue une note depuis le bouton Écouter', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const elements = new Map();
   const listeners = {};
   const saved = [];
+  const audioContexts = [];
   const element = (selector) => {
     if (!elements.has(selector)) elements.set(selector, createElement(selector));
     return elements.get(selector);
   };
+
+  class FakeAudioContext {
+    constructor() {
+      this.state = 'running';
+      this.currentTime = 4;
+      this.destination = {};
+      this.oscillators = [];
+      audioContexts.push(this);
+    }
+    async resume() { this.state = 'running'; }
+    createOscillator() {
+      const oscillator = {
+        frequency: { setValueAtTime(value) { this.value = value; } },
+        connect() {},
+        start() {},
+        stop() {},
+        disconnect() {}
+      };
+      this.oscillators.push(oscillator);
+      return oscillator;
+    }
+    createGain() {
+      return {
+        gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        connect() {},
+        disconnect() {}
+      };
+    }
+  }
 
   globalThis.document = {
     title: '',
@@ -35,7 +66,7 @@ test('l’application démarre et termine un cycle réponse → sauvegarde → n
     querySelectorAll: () => [],
     addEventListener: (type, listener) => { listeners[type] = listener; }
   };
-  globalThis.window = { scrollTo() {}, confirm: () => true };
+  globalThis.window = { scrollTo() {}, confirm: () => true, AudioContext: FakeAudioContext };
   globalThis.localStorage = {
     getItem: () => null,
     setItem: (key, value) => saved.push({ key, value: JSON.parse(value) })
@@ -55,12 +86,27 @@ test('l’application démarre et termine un cycle réponse → sauvegarde → n
     const button = { dataset: { action, ...extra }, disabled: false };
     listeners.click({ target: { closest: (selector) => selector === '[data-action]' ? button : null } });
   };
+  const flushPromises = async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+  };
 
   clickAction('answer', { note: 'Do' });
   assert.match(element('#exercise-content').innerHTML, /feedback (success|error)/);
   assert.equal(saved.at(-1).value.stats.total, 1);
+  await flushPromises();
 
   clickAction('next');
   assert.equal(element('#session-counter').textContent, 'Note 2 sur 10');
   assert.doesNotMatch(element('#exercise-content').innerHTML, /feedback (success|error)/);
+
+  const oscillatorsBefore = audioContexts[0]?.oscillators.length || 0;
+  clickAction('listen');
+  await flushPromises();
+  assert.equal(audioContexts.length, 1);
+  assert.equal(audioContexts[0].oscillators.length, oscillatorsBefore + 3);
+  assert.match(element('#toast').textContent, /lecture/);
+  t.mock.timers.reset();
 });

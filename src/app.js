@@ -23,6 +23,7 @@ import {
   staffOffset
 } from './music.js';
 import { renderBassClef } from './clef.js';
+import { createAudioEngine } from './audio.js';
 
 const STORAGE_KEY = 'facile.bass-clef.v1';
 const BOTTOM_LINE_STEP = absoluteStep(makeNote('Sol', 2));
@@ -99,7 +100,11 @@ let session = null;
 let currentView = 'training';
 let selectedGuideNote = null;
 let guideLabels = true;
-let audioContext = null;
+const audioEngine = createAudioEngine(() => {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) throw new Error('AUDIO_UNAVAILABLE');
+  return new AudioContextClass();
+});
 let toastTimer = null;
 let storageWarningShown = false;
 
@@ -588,28 +593,16 @@ function selectGuideNote(id) {
   void playNote(note);
 }
 
-async function getAudioContext() {
-  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-  if (!AudioContextClass) throw new Error('Audio non disponible');
-  if (!audioContext) audioContext = new AudioContextClass();
-  if (audioContext.state === 'suspended') await audioContext.resume();
-  return audioContext;
+function playTone(value, duration = 0.5, volume = 0.1, delay = 0, type = 'sine') {
+  return audioEngine.playTone(value, duration, volume, delay, type);
 }
 
-async function playTone(value, duration = 0.5, volume = 0.1, delay = 0) {
-  const context = await getAudioContext();
-  const start = context.currentTime + delay;
-  const oscillator = context.createOscillator();
-  const gain = context.createGain();
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(value, start);
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(volume, start + 0.025);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-  oscillator.connect(gain);
-  gain.connect(context.destination);
-  oscillator.start(start);
-  oscillator.stop(start + duration + 0.03);
+function audioErrorMessage(error) {
+  if (error.code === 'AUDIO_BLOCKED') {
+    return 'Le son est bloqué par le navigateur. Sur iPhone, désactive le mode Silence, augmente le volume, puis réessaie.';
+  }
+  if (error.code === 'AUDIO_UNAVAILABLE') return 'La lecture audio n’est pas disponible dans ce navigateur.';
+  return 'La lecture audio a échoué. Touche à nouveau « Écouter » pour réessayer.';
 }
 
 async function playNote(note) {
@@ -618,10 +611,13 @@ async function playNote(note) {
     return;
   }
   try {
-    await playTone(frequency(note), 0.72, 0.13);
-    await playTone(frequency(note) * 2, 0.42, 0.025);
-  } catch {
-    showToast('La lecture audio n’est pas disponible dans ce navigateur.');
+    const preview = await audioEngine.playNote(frequency(note));
+    const transposition = preview.octaves
+      ? ` — aperçu ${preview.octaves} ${plural(preview.octaves, 'octave')} au-dessus pour le haut-parleur`
+      : '';
+    showToast(`${noteLabel(note)} : lecture${transposition}. Si besoin, désactive le mode Silence et augmente le volume.`);
+  } catch (error) {
+    showToast(audioErrorMessage(error));
   }
 }
 
