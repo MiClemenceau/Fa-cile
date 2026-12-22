@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#19233c">
+  <meta name="description" content="Fa·cile aide les basses et barytons à apprendre à lire les notes en clé de Fa avec des exercices interactifs et progressifs.">
+  <title>Fa·cile — Lire la clé de Fa</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="icon-training" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13M9 8l10-2"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></symbol>
+    <symbol id="icon-progress" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></symbol>
+    <symbol id="icon-guide" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5z"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.6-1H3v-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6V3h4v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.6 1h.09v4H21a1.7 1.7 0 0 0-1.6 1z"/></symbol>
+    <symbol id="icon-flame" viewBox="0 0 24 24"><path d="M12 22c4.4 0 7-2.8 7-6.5 0-3.2-1.8-5.4-4.2-7.8.1 2-1 3.3-2 3.8.2-3.8-1.8-7-5.3-9.5.3 3.5-2.5 6-2.5 10.2C5 18.2 7.6 22 12 22z"/><path d="M9.5 17.5c0 1.7 1.1 2.5 2.5 2.5s2.5-.8 2.5-2.5c0-1.4-.8-2.3-2.5-3.5 0 1.4-2.5 1.8-2.5 3.5z"/></symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="icon-volume-off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="icon-bulb" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M8.5 15.5A7 7 0 1 1 15.5 15.5C14.5 16.2 14 17 14 18h-4c0-1-.5-1.8-1.5-2.5z"/></symbol>
+    <symbol id="icon-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8a7 7 0 0 1 11.8-1L20 12M4 12l2.1 5a7 7 0 0 0 11.8-1"/></symbol>
+    <symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v4m-4 3h8m-6-3h4"/></symbol>
+    <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="icon-note" viewBox="0 0 24 24"><path d="M9 18V5l10-2v13M9 8l10-2"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <button class="brand" data-view="training" aria-label="Fa·cile, retour à l’entraînement">
+        <span class="brand-mark" aria-hidden="true"><span>𝄢</span></span>
+        <span class="brand-copy"><strong>fa·cile</strong><small>Lire la clé de Fa</small></span>
+      </button>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <p class="nav-label">Ton espace</p>
+        <button class="nav-item active" data-view="training">
+          <svg class="icon"><use href="#icon-training"/></svg><span>Entraînement</span>
+        </button>
+        <button class="nav-item" data-view="progress">
+          <svg class="icon"><use href="#icon-progress"/></svg><span>Progression</span>
+        </button>
+        <button class="nav-item" data-view="guide">
+          <svg class="icon"><use href="#icon-guide"/></svg><span>Guide des notes</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-goal">
+        <div class="goal-heading"><span>Objectif du jour</span><svg class="icon"><use href="#icon-target"/></svg></div>
+        <strong id="sidebar-goal-value">0 / 20 notes</strong>
+        <div class="goal-track"><span id="sidebar-goal-bar"></span></div>
+        <p id="sidebar-goal-message">Encore 20 notes pour atteindre ton objectif.</p>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item" data-action="open-settings">
+          <svg class="icon"><use href="#icon-settings"/></svg><span>Réglages</span>
+        </button>
+        <div class="profile-chip">
+          <span class="profile-avatar" id="profile-avatar">𝄢</span>
+          <span><strong id="sidebar-profile">Basse</strong><small id="sidebar-level">Premiers repères</small></span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="page-heading">
+          <p class="eyebrow" id="today-label"></p>
+          <h1 id="page-title">Bonjour, prêt à lire ?</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="streak-pill" title="Jours consécutifs avec au moins une réponse">
+            <svg class="icon"><use href="#icon-flame"/></svg>
+            <strong id="day-streak">0</strong><span id="day-streak-label">jour</span>
+          </div>
+          <button class="icon-button" id="sound-button" data-action="toggle-sound" aria-label="Couper les sons" aria-pressed="true">
+            <svg class="icon"><use href="#icon-volume"/></svg>
+          </button>
+          <button class="button button-secondary settings-topbar" data-action="open-settings">
+            <svg class="icon"><use href="#icon-settings"/></svg><span>Réglages</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <section class="view" id="view-training" aria-labelledby="page-title">
+          <div class="training-layout">
+            <div class="primary-column">
+              <article class="card exercise-card">
+                <div class="exercise-topline">
+                  <div>
+                    <p class="section-kicker">Lecture à vue</p>
+                    <h2 id="exercise-title">Trouve la note</h2>
+                  </div>
+                  <span class="level-badge" id="exercise-badge">Basse · Débutant</span>
+                </div>
+                <div class="session-line">
+                  <span id="session-counter">Note 1 sur 10</span>
+                  <div class="session-track" aria-hidden="true"><span id="session-progress"></span></div>
+                  <span id="session-score">0 bonne réponse</span>
+                </div>
+                <div id="exercise-content"></div>
+              </article>
+
+              <article class="card shortcut-card">
+                <div class="shortcut-intro">
+                  <span class="soft-icon"><svg class="icon"><use href="#icon-keyboard"/></svg></span>
+                  <div><strong>Garde les mains sur le clavier</strong><p>Réponds sans quitter des yeux la portée.</p></div>
+                </div>
+                <div class="shortcut-list">
+                  <span><kbd>1</kbd>–<kbd>7</kbd> Notes</span>
+                  <span><kbd>H</kbd> Indice</span>
+                  <span><kbd>L</kbd> Écouter</span>
+                  <span><kbd>Entrée</kbd> Continuer</span>
+                </div>
+              </article>
+            </div>
+
+            <aside class="secondary-column" aria-label="Statistiques et aide-mémoire">
+              <article class="card session-stats-card">
+                <div class="card-heading"><h3>Ta session</h3><span class="live-badge"><span></span> En direct</span></div>
+                <div class="accuracy-block">
+                  <div class="accuracy-ring" id="accuracy-ring"><div><strong id="session-accuracy">—</strong><span>précision</span></div></div>
+                  <div class="accuracy-copy"><strong id="session-feedback">À toi de jouer</strong><p id="session-feedback-detail">Ta précision apparaîtra après la première note.</p></div>
+                </div>
+                <div class="mini-stats">
+                  <div><span class="mini-stat-icon purple"><svg class="icon"><use href="#icon-flame"/></svg></span><span><strong id="answer-streak">0</strong><small>Série de réponses</small></span></div>
+                  <div><span class="mini-stat-icon amber"><svg class="icon"><use href="#icon-trophy"/></svg></span><span><strong id="best-streak">0</strong><small>Record personnel</small></span></div>
+                </div>
+              </article>
+
+              <article class="card memory-card">
+                <div class="card-heading"><h3>Repères rapides</h3><svg class="icon muted-icon"><use href="#icon-bulb"/></svg></div>
+                <p class="memory-intro">Sur la portée, du bas vers le haut :</p>
+                <div class="memory-group"><span>Lignes</span><div class="note-sequence"><b>Sol</b><b>Si</b><b>Ré</b><b>Fa</b><b>La</b></div></div>
+                <div class="memory-group"><span>Espaces</span><div class="note-sequence spaces"><b>La</b><b>Do</b><b>Mi</b><b>Sol</b></div></div>
+                <button class="text-button" data-view="guide">Voir tout le guide <svg class="icon"><use href="#icon-arrow"/></svg></button>
+              </article>
+
+              <article class="tip-card">
+                <span class="tip-number">LE RÉFLEXE</span>
+                <p>Repère d’abord la <strong>ligne ou l’espace</strong>, puis nomme la note. Inutile de compter chaque ligne à partir de zéro.</p>
+              </article>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-progress" aria-labelledby="page-title" hidden>
+          <div id="progress-content"></div>
+        </section>
+
+        <section class="view" id="view-guide" aria-labelledby="page-title" hidden>
+          <div class="guide-intro">
+            <div><p class="section-kicker">Aide-mémoire interactif</p><h2>La clé de Fa, sans mystère</h2><p>Clique sur une note pour la voir, l’écouter et retrouver son repère.</p><p class="french-scale" id="french-scale">do – ré – mi – fa – sol – la – si – do</p></div>
+            <button class="button button-secondary" data-action="toggle-guide-labels" id="guide-labels-button">Masquer les noms</button>
+          </div>
+          <article class="card guide-staff-card">
+            <div class="guide-staff-toolbar"><span><i class="legend-dot"></i> De Mi2 au Do central (Do4)</span><span>Notation scientifique : Do4 = do central</span></div>
+            <div id="guide-staff"></div>
+            <div id="guide-note-detail" class="guide-note-detail"></div>
+          </article>
+          <div class="reference-grid">
+            <article class="card reference-card"><div class="card-heading"><h3>Les 5 lignes</h3><span class="reference-tag">du bas vers le haut</span></div><div id="lines-reference" class="reference-list"></div></article>
+            <article class="card reference-card"><div class="card-heading"><h3>Les 4 espaces</h3><span class="reference-tag">du bas vers le haut</span></div><div id="spaces-reference" class="reference-list"></div></article>
+          </div>
+          <article class="card ledger-guide-card">
+            <div><p class="section-kicker">Au-delà des cinq lignes</p><h3>Les lignes supplémentaires</h3><p>Elles prolongent la portée sans changer les intervalles : chaque ligne ou espace reste séparé par une note voisine.</p></div>
+            <div id="ledger-reference" class="ledger-examples"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <div class="dialog-header"><div><p class="section-kicker">Ton entraînement</p><h2 id="settings-title">Réglages</h2></div><button type="button" class="icon-button" data-action="close-settings" aria-label="Fermer"><svg class="icon"><use href="#icon-close"/></svg></button></div>
+      <fieldset class="settings-fieldset">
+        <legend>Registre de travail</legend>
+        <div class="profilechoices">
+          <label class="choice-card"><input type="radio" name="profile" value="bass"><span class="choice-icon">𝄢</span><span><strong>Basse / contrebasse</strong><small>Mi1 – La3 · registre grave</small></span><i></i></label>
+          <label class="choice-card"><input type="radio" name="profile" value="baritone"><span class="choice-icon">𝄢</span><span><strong>Baryton</strong><small>Fa2 – Fa4 · registre médium</small></span><i></i></label>
+        </div>
+      </fieldset>
+      <fieldset class="settings-fieldset">
+        <legend>Niveau de lecture</legend>
+        <div class="level-choices">
+          <label class="level-choice"><input type="radio" name="level" value="beginner"><span><strong>Premiers repères</strong><small>Lignes et espaces, notes naturelles</small></span></label>
+          <label class="level-choice"><input type="radio" name="level" value="intermediate"><span><strong>Registre étendu</strong><small>Toute la tessiture, lignes supplémentaires</small></span></label>
+          <label class="level-choice"><input type="radio" name="level" value="advanced"><span><strong>Altérations</strong><small>Dièses et bémols en plus des notes naturelles</small></span></label>
+        </div>
+      </fieldset>
+      <div class="settings-row"><label for="session-length">Notes par session<small>Un format court pour rester concentré.</small></label><select id="session-length" name="length"><option value="5">5 notes</option><option value="10">10 notes</option><option value="20">20 notes</option></select></div>
+      <div class="settings-row"><label for="daily-goal">Objectif quotidien<small>Le nombre de réponses à viser chaque jour.</small></label><select id="daily-goal" name="dailyGoal"><option value="10">10 notes</option><option value="20">20 notes</option><option value="30">30 notes</option><option value="50">50 notes</option></select></div>
+      <label class="switch-row"><span><strong>Sons de l’application</strong><small>Écoute des notes et retours sonores.</small></span><input type="checkbox" name="sound" role="switch"><i aria-hidden="true"></i></label>
+      <div class="dialog-actions"><button type="button" class="button button-danger-ghost" id="reset-progress">Réinitialiser mes stats</button><button type="submit" class="button button-primary">Enregistrer</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><div class="noscript">Active JavaScript pour utiliser les exercices interactifs de Fa·cile.</div></noscript>
+</body>
+</html>

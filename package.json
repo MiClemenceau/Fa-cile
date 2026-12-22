@@ -1,0 +1,12 @@
+{
+  "name": "facile-cle-de-fa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Application interactive pour apprendre à lire les notes en clé de Fa.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check src/app.js && node --check src/music.js && node --check server.mjs"
+  }
+}
