@@ -22,6 +22,7 @@ import {
   staffHint,
   staffOffset
 } from './music.js';
+import { renderBassClef } from './clef.js';
 
 const STORAGE_KEY = 'facile.bass-clef.v1';
 const BOTTOM_LINE_STEP = absoluteStep(makeNote('Sol', 2));
@@ -183,7 +184,7 @@ function renderStaff(note, status = '') {
   return `<svg class="staff-svg" viewBox="0 0 700 220" role="img" aria-label="${escapeHtml(label)}">
     ${lines}
     <line class="staff-barline" x1="${right}" y1="${top}" x2="${right}" y2="${bottom}"/>
-    <text class="clef" x="82" y="140" aria-hidden="true">𝄢</text>
+    ${renderBassClef(82, top + spacing, spacing)}
     ${ledger}
     <g class="note-group ${status}">
       ${pulse}
@@ -534,7 +535,7 @@ function renderGuideStaff() {
       ${guideLabels ? `<text class="guide-note-label" x="${x}" y="202">${escapeHtml(noteLabel(note, false))}</text>` : ''}
     </g>`;
   }).join('');
-  return `<svg class="guide-svg" viewBox="0 0 760 225" role="group" aria-label="Notes de Mi2 à Do4 sur la clé de Fa">${lines}<line class="staff-barline" x1="${right}" y1="${top}" x2="${right}" y2="${bottom}"/><text class="clef" x="62" y="142" aria-hidden="true">𝄢</text>${noteGroups}</svg>`;
+  return `<svg class="guide-svg" viewBox="0 0 760 225" role="group" aria-label="Notes de Mi2 à Do4 sur la clé de Fa">${lines}<line class="staff-barline" x1="${right}" y1="${top}" x2="${right}" y2="${bottom}"/>${renderBassClef(52, top + spacing, spacing)}${noteGroups}</svg>`;
 }
 
 function renderReferenceList(notes, type) {

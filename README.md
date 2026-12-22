@@ -49,6 +49,8 @@ Les réglages et la progression sont stockés dans le `localStorage` du navigate
 - `index.html` : structure et navigation.
 - `styles.css` : interface responsive.
 - `src/music.js` : moteur musical pur et testable.
+- `src/clef.js` : dessin vectoriel de la clé de Fa aligné sur la ligne de Fa.
 - `src/app.js` : interactions, audio, sessions et persistance.
 - `tests/music.test.js` : tests unitaires Node.js.
+- `tests/clef.test.js` : vérification du placement de la clé sur les portées.
 - `server.mjs` : petit serveur statique local sans dépendance.

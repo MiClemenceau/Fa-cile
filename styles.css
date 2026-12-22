@@ -681,11 +681,21 @@ strong {
   stroke-width: 1.8;
 }
 
-.clef {
-  fill: #343c52;
-  font-family: "Segoe UI Symbol", "Noto Music", "Times New Roman", serif;
-  font-size: 96px;
+.bass-clef {
+  color: #343c52;
   user-select: none;
+}
+
+.bass-clef-body {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bass-clef-dot {
+  fill: currentColor;
 }
 
 .note-group .note-head {
