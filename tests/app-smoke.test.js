@@ -20,7 +20,7 @@ function createElement(selector) {
   };
 }
 
-test('l’application répond, avance et joue une note depuis le bouton Écouter', async (t) => {
+test('l’application affiche le clavier après la réponse et joue les notes', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const elements = new Map();
   const listeners = {};
@@ -93,11 +93,8 @@ test('l’application répond, avance et joue une note depuis le bouton Écouter
   assert.equal(element('#french-scale').textContent, 'do – ré – mi – fa – sol – la – si – do');
   assert.match(element('#progress-content').innerHTML, /Notes travaillées/);
   assert.equal(element('#session-counter').textContent, 'Note 1 sur 10');
-  assert.match(element('#exercise-content').innerHTML, /piano-keyboard/);
-  assert.match(element('#exercise-content').innerHTML, /data-action="play-key"/);
-  assert.equal((element('#exercise-content').innerHTML.match(/piano-key piano-white/g) || []).length, 16);
-  assert.equal((element('#exercise-content').innerHTML.match(/piano-key piano-black/g) || []).length, 10);
-  assert.equal((element('#exercise-content').innerHTML.match(/piano-key piano-(?:white|black) is-current/g) || []).length, 1);
+  assert.doesNotMatch(element('#exercise-content').innerHTML, /piano-keyboard/);
+  assert.doesNotMatch(element('#exercise-content').innerHTML, /data-action="play-key"/);
   assert.equal(audioContexts.length, 1);
   assert.equal(audioContexts[0].oscillators.length, 0);
   assert.match(element('#toast').textContent, /chaque nouvelle note/);
@@ -112,11 +109,25 @@ test('l’application répond, avance et joue une note depuis le bouton Écouter
   assert.equal(saved.at(-1).value.stats.total, 1);
   await flushPromises();
 
+  const answeredHtml = element('#exercise-content').innerHTML;
+  assert.match(answeredHtml, /piano-keyboard/);
+  assert.match(answeredHtml, /data-action="play-key"/);
+  assert.equal((answeredHtml.match(/piano-key piano-white/g) || []).length, 16);
+  assert.equal((answeredHtml.match(/piano-key piano-black/g) || []).length, 10);
+  assert.equal((answeredHtml.match(/piano-key piano-(?:white|black) is-current/g) || []).length, 1);
+
+  const oscillatorsBeforeKey = audioContexts[0].oscillators.length;
+  clickAction('play-key', { midi: '60' });
+  await flushPromises();
+  assert.equal(audioContexts[0].oscillators.length, oscillatorsBeforeKey + 8);
+  assert.match(element('#toast').textContent, /Do4/);
+
   const oscillatorsBeforeAuto = audioContexts[0]?.oscillators.length || 0;
   clickAction('next');
   await flushPromises();
   assert.equal(element('#session-counter').textContent, 'Note 2 sur 10');
   assert.doesNotMatch(element('#exercise-content').innerHTML, /feedback (success|error)/);
+  assert.doesNotMatch(element('#exercise-content').innerHTML, /piano-keyboard/);
   assert.ok(audioContexts[0].oscillators.length >= oscillatorsBeforeAuto + 8);
 
   const oscillatorsBefore = audioContexts[0].oscillators.length;
@@ -126,10 +137,5 @@ test('l’application répond, avance et joue une note depuis le bouton Écouter
   assert.equal(audioContexts[0].oscillators.length, oscillatorsBefore + 8);
   assert.match(element('#toast').textContent, /lecture piano à la fréquence réelle/);
 
-  const oscillatorsBeforeKey = audioContexts[0].oscillators.length;
-  clickAction('play-key', { midi: '60' });
-  await flushPromises();
-  assert.equal(audioContexts[0].oscillators.length, oscillatorsBeforeKey + 8);
-  assert.match(element('#toast').textContent, /Do4/);
   t.mock.timers.reset();
 });
