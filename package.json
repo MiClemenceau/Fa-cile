@@ -7,6 +7,6 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.js",
-    "check": "node --check src/app.js && node --check src/music.js && node --check src/clef.js && node --check server.mjs"
+    "check": "node --check src/app.js && node --check src/music.js && node --check src/clef.js && node --check src/audio.js && node --check server.mjs"
   }
 }
