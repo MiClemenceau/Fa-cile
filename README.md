@@ -54,3 +54,7 @@ Les réglages et la progression sont stockés dans le `localStorage` du navigate
 - `tests/music.test.js` : tests unitaires Node.js.
 - `tests/clef.test.js` : vérification du placement de la clé sur les portées.
 - `server.mjs` : petit serveur statique local sans dépendance.
+
+## Référence graphique
+
+La géométrie de la clé de Fa reprend [Bass clef.svg](https://commons.wikimedia.org/wiki/File:Bass_clef.svg) de Tlusťa, publié dans le domaine public sur Wikimedia Commons. Ses coordonnées sont mappées sur les lignes de la portée dans `src/clef.js`.
