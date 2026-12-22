@@ -10,12 +10,14 @@ import {
   generateSession,
   getGuideNotes,
   getNotePool,
+  getPianoKeyboard,
   getStaffReferenceNotes,
   isAnswerCorrect,
   isOnLine,
   ledgerLineSteps,
   makeNote,
   midiNumber,
+  noteFromMidi,
   noteId,
   noteLabel,
   positionDescription,
@@ -69,6 +71,25 @@ test('les hauteurs MIDI et les fréquences sont exactes', () => {
   assert.ok(Math.abs(frequency(makeNote('Do', 4)) - 261.6255653) < 0.000001);
 });
 
+test('le clavier chromatique couvre Mi2 à Fa4 avec les bonnes touches', () => {
+  const keys = getPianoKeyboard();
+  assert.equal(keys.length, 26);
+  assert.equal(keys.filter((key) => !key.black).length, 16);
+  assert.equal(keys.filter((key) => key.black).length, 10);
+  assert.equal(noteLabel(keys[0].note), 'Mi2');
+  assert.equal(noteLabel(keys.at(-1).note), 'Fa4');
+  assert.equal(midiNumber(keys[0].note), 40);
+  assert.equal(midiNumber(keys.at(-1).note), 65);
+});
+
+test('la conversion MIDI utilise la nomenclature française', () => {
+  assert.equal(noteLabel(noteFromMidi(40)), 'Mi2');
+  assert.equal(noteLabel(noteFromMidi(60)), 'Do4');
+  assert.equal(noteLabel(noteFromMidi(61)), 'Do♯4');
+  assert.equal(midiNumber(noteFromMidi(65)), 65);
+  assert.throws(() => noteFromMidi(128), RangeError);
+});
+
 test('le niveau débutant reste sur la portée et sans altération', () => {
   for (const profile of ['bass', 'baritone']) {
     const pool = getNotePool(profile, 'beginner');
@@ -82,8 +103,9 @@ test('le niveau débutant reste sur la portée et sans altération', () => {
 test('les registres étendus contiennent des notes graves et aiguës', () => {
   const bass = getNotePool('bass', 'intermediate');
   const baritone = getNotePool('baritone', 'intermediate');
-  assert.ok(bass.some((note) => noteLabel(note) === 'Mi1'));
+  assert.ok(bass.some((note) => noteLabel(note) === 'Mi2'));
   assert.ok(bass.some((note) => noteLabel(note) === 'La3'));
+  assert.ok(bass.every((note) => frequency(note) >= frequency(makeNote('Mi', 2))));
   assert.ok(baritone.some((note) => noteLabel(note) === 'Fa2'));
   assert.ok(baritone.some((note) => noteLabel(note) === 'Fa4'));
   assert.ok(bass.some((note) => ledgerLineSteps(note).length > 0));

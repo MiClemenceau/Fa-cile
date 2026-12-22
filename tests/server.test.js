@@ -47,6 +47,10 @@ test('le serveur local livre l’application, ses modules et une vraie page 404'
   assert.match(module.headers.get('content-type'), /text\/javascript/);
   assert.match(await module.text(), /function startSession/);
 
+  const audio = await fetch(`${origin}/src/audio.js`);
+  assert.equal(audio.status, 200);
+  assert.match(await audio.text(), /schedulePiano/);
+
   const styles = await fetch(`${origin}/styles.css`);
   assert.equal(styles.status, 200);
   assert.match(styles.headers.get('content-type'), /text\/css/);

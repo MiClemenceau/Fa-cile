@@ -31,15 +31,26 @@ test('l’application répond, avance et joue une note depuis le bouton Écouter
     return elements.get(selector);
   };
 
+  let allowResume = false;
+  const flushPromises = async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+  };
+
   class FakeAudioContext {
     constructor() {
-      this.state = 'running';
+      this.state = 'suspended';
       this.currentTime = 4;
       this.destination = {};
       this.oscillators = [];
       audioContexts.push(this);
     }
-    async resume() { this.state = 'running'; }
+    async resume() {
+      if (!allowResume) throw new Error('Autoplay bloqué');
+      this.state = 'running';
+    }
     createOscillator() {
       const oscillator = {
         frequency: { setValueAtTime(value) { this.value = value; } },
@@ -73,6 +84,7 @@ test('l’application répond, avance et joue une note depuis le bouton Écouter
   };
 
   await import('../src/app.js');
+  await flushPromises();
 
   assert.match(element('#exercise-content').innerHTML, /answer-button/);
   assert.match(element('#exercise-content').innerHTML, /data-upper-dot-y/);
@@ -81,32 +93,43 @@ test('l’application répond, avance et joue une note depuis le bouton Écouter
   assert.equal(element('#french-scale').textContent, 'do – ré – mi – fa – sol – la – si – do');
   assert.match(element('#progress-content').innerHTML, /Notes travaillées/);
   assert.equal(element('#session-counter').textContent, 'Note 1 sur 10');
+  assert.match(element('#exercise-content').innerHTML, /piano-keyboard/);
+  assert.match(element('#exercise-content').innerHTML, /data-action="play-key"/);
+  assert.equal((element('#exercise-content').innerHTML.match(/piano-key piano-white/g) || []).length, 16);
+  assert.equal((element('#exercise-content').innerHTML.match(/piano-key piano-black/g) || []).length, 10);
+  assert.equal((element('#exercise-content').innerHTML.match(/piano-key piano-(?:white|black) is-current/g) || []).length, 1);
+  assert.equal(audioContexts.length, 1);
+  assert.equal(audioContexts[0].oscillators.length, 0);
+  assert.match(element('#toast').textContent, /chaque nouvelle note/);
 
   const clickAction = (action, extra = {}) => {
     const button = { dataset: { action, ...extra }, disabled: false };
     listeners.click({ target: { closest: (selector) => selector === '[data-action]' ? button : null } });
   };
-  const flushPromises = async () => {
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
-  };
-
+  allowResume = true;
   clickAction('answer', { note: 'Do' });
   assert.match(element('#exercise-content').innerHTML, /feedback (success|error)/);
   assert.equal(saved.at(-1).value.stats.total, 1);
   await flushPromises();
 
+  const oscillatorsBeforeAuto = audioContexts[0]?.oscillators.length || 0;
   clickAction('next');
+  await flushPromises();
   assert.equal(element('#session-counter').textContent, 'Note 2 sur 10');
   assert.doesNotMatch(element('#exercise-content').innerHTML, /feedback (success|error)/);
+  assert.ok(audioContexts[0].oscillators.length >= oscillatorsBeforeAuto + 8);
 
-  const oscillatorsBefore = audioContexts[0]?.oscillators.length || 0;
+  const oscillatorsBefore = audioContexts[0].oscillators.length;
   clickAction('listen');
   await flushPromises();
   assert.equal(audioContexts.length, 1);
-  assert.equal(audioContexts[0].oscillators.length, oscillatorsBefore + 3);
-  assert.match(element('#toast').textContent, /lecture/);
+  assert.equal(audioContexts[0].oscillators.length, oscillatorsBefore + 8);
+  assert.match(element('#toast').textContent, /lecture piano à la fréquence réelle/);
+
+  const oscillatorsBeforeKey = audioContexts[0].oscillators.length;
+  clickAction('play-key', { midi: '60' });
+  await flushPromises();
+  assert.equal(audioContexts[0].oscillators.length, oscillatorsBeforeKey + 8);
+  assert.match(element('#toast').textContent, /Do4/);
   t.mock.timers.reset();
 });
