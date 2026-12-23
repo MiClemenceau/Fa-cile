@@ -1,6 +1,5 @@
 import {
   GAMME_FRANCAISE,
-  NOTE_NAMES,
   PROFILES,
   LEVELS,
   absoluteStep,
@@ -12,7 +11,7 @@ import {
   getNotePool,
   getPianoKeyboard,
   getStaffReferenceNotes,
-  isAnswerCorrect,
+  isSamePitch,
   isValidNote,
   ledgerLineSteps,
   makeNote,
@@ -205,45 +204,9 @@ function renderStaff(note, status = '') {
   </svg>`;
 }
 
-function answerClass(name) {
-  if (!session.answered) return '';
-  const lastAnswer = session.answers.at(-1);
-  const selected = session.selected;
-  if (selected?.name === name && !lastAnswer.correct) return 'wrong';
-  if (name === currentNote().name) return 'correct';
-  return '';
-}
-
-function renderAnswerButtons(note) {
-  const lastAnswer = session.answers.at(-1);
-  return `<div class="answer-grid" role="group" aria-label="Choisis le nom de la note">
-    ${NOTE_NAMES.map((name, index) => {
-      const stateClass = answerClass(name);
-      const mark = stateClass === 'correct'
-        ? `<span class="answer-mark">${icon('check')}</span>`
-        : stateClass === 'wrong' ? `<span class="answer-mark">${icon('close')}</span>` : '';
-      return `<button class="answer-button ${stateClass}" data-action="answer" data-note="${name}" ${session.answered ? 'disabled' : ''} aria-label="${name}, touche ${index + 1}">
-        <span class="answer-key">${index + 1}</span><span class="answer-name">${name}</span>${mark}
-      </button>`;
-    }).join('')}
-  </div>${session.answered && !lastAnswer.correct && settings.level === 'advanced' ? `<p class="action-note accidental-reminder">N’oublie pas l’altération : la réponse attendue est <strong>${escapeHtml(noteLabel(note))}</strong>.</p>` : ''}`;
-}
-
-function renderAccidentalPicker() {
-  if (settings.level !== 'advanced') return '';
-  const choices = [
-    { value: -1, label: 'Bémol', symbol: '♭', key: '0' },
-    { value: 0, label: 'Naturel', symbol: '♮', key: '8' },
-    { value: 1, label: 'Dièse', symbol: '♯', key: '9' }
-  ];
-  return `<div class="accidental-picker"><span>Altération</span><div class="accidental-options" role="group" aria-label="Choisis l’altération">
-    ${choices.map((choice) => `<button class="accidental-button ${session.accidental === choice.value ? 'active' : ''}" data-action="accidental" data-value="${choice.value}" ${session.answered ? 'disabled' : ''} aria-pressed="${session.accidental === choice.value}">${choice.label}<b>${choice.symbol}</b><kbd>${choice.key}</kbd></button>`).join('')}
-  </div></div>`;
-}
-
 function renderFeedback(note) {
   if (!session.answered) {
-    return `<div class="exercise-actions"><span class="action-note">Précision d’abord, vitesse ensuite.</span><span class="action-note">Utilise les touches 1 à 7 pour répondre.</span></div>`;
+    return `<div class="exercise-actions"><span class="action-note">Précision d’abord, vitesse ensuite.</span><span class="action-note">Touche une note sur le clavier pour répondre.</span></div>`;
   }
   const answer = session.answers.at(-1);
   const last = session.index === session.notes.length - 1;
@@ -278,21 +241,27 @@ function renderSummary() {
   </div>`;
 }
 
-function renderPianoKeyboard(activeNote) {
+function renderPianoKeyboard(activeNote, { answering = false, selectedNote = null, correct = null } = {}) {
   const keys = getPianoKeyboard();
   const whiteKeys = keys.filter((key) => !key.black);
-  const activeMidi = midiNumber(activeNote);
+  const activeMidi = answering ? null : midiNumber(activeNote);
+  const selectedMidi = selectedNote ? midiNumber(selectedNote) : null;
+  const action = answering ? 'answer-key' : 'play-key';
+  const actionLabel = answering ? 'Répondre' : 'Écouter';
   const whiteWidth = 100 / whiteKeys.length;
-  const whiteHtml = whiteKeys.map(({ note, midi }) => {
-    const current = midi === activeMidi;
-    return `<button type="button" class="piano-key piano-white${current ? ' is-current' : ''}" data-action="play-key" data-midi="${midi}" aria-label="Écouter ${escapeHtml(spokenNoteLabel(note))}" aria-pressed="${current}"><span>${escapeHtml(note.name)}</span><small>${note.octave}</small></button>`;
-  }).join('');
+  const classes = (type, midi) => {
+    const values = [`piano-key piano-${type}`];
+    if (midi === activeMidi) values.push('is-current');
+    if (midi === selectedMidi) values.push('is-selected', correct ? 'is-correct' : 'is-wrong');
+    return values.join(' ');
+  };
+  const attributes = (note, midi) => `data-action="${action}" data-midi="${midi}" aria-label="${actionLabel} ${escapeHtml(spokenNoteLabel(note))}" aria-pressed="${midi === activeMidi || midi === selectedMidi}"`;
+  const whiteHtml = whiteKeys.map(({ note, midi }) => `<button type="button" class="${classes('white', midi)}" ${attributes(note, midi)}><span>${escapeHtml(note.name)}</span><small>${note.octave}</small></button>`).join('');
   const blackHtml = keys.filter((key) => key.black).map(({ note, midi }) => {
-    const current = midi === activeMidi;
     const whiteBefore = whiteKeys.filter((key) => key.midi < midi).length;
     const left = Number((whiteBefore * whiteWidth).toFixed(3));
     const width = Number((whiteWidth * 0.62).toFixed(3));
-    return `<button type="button" class="piano-key piano-black${current ? ' is-current' : ''}" style="left:${left}%;width:${width}%" data-action="play-key" data-midi="${midi}" aria-label="Écouter ${escapeHtml(spokenNoteLabel(note))}" aria-pressed="${current}"></button>`;
+    return `<button type="button" class="${classes('black', midi)}" style="left:${left}%;width:${width}%" ${attributes(note, midi)}></button>`;
   }).join('');
   return `<div class="piano-scroll"><div class="piano-keyboard"><div class="piano-white-keys" style="grid-template-columns:repeat(${whiteKeys.length},1fr)">${whiteHtml}</div>${blackHtml}</div></div>`;
 }
@@ -317,7 +286,8 @@ function renderExercise() {
   elements.sessionCounter.textContent = `Note ${session.index + 1} sur ${total}`;
   elements.sessionProgress.style.width = `${((session.index + (session.answered ? 1 : 0)) / total) * 100}%`;
   elements.sessionScore.textContent = `${correct} ${plural(correct, 'bonne réponse', 'bonnes réponses')}`;
-  const pianoPanel = session.answered ? `<section class="piano-panel" aria-label="Clavier de piano"><div class="piano-panel-heading"><span>Clavier · Mi2 – Fa4</span><span>Fréquences réelles · timbre grand piano synthétisé</span></div>${renderPianoKeyboard(note)}</section>` : '';
+  const answering = !session.answered;
+  const pianoPanel = `<section class="piano-panel${answering ? ' is-answering' : ''}" aria-label="Clavier de piano"><div class="piano-panel-heading"><span>Clavier · Mi2 (basse) → Fa4 (baryton)</span><span>${answering ? 'Touche la note pour répondre' : 'Fréquences réelles · timbre grand piano synthétisé'}</span></div>${renderPianoKeyboard(note, { answering, selectedNote: session.answered ? session.selected : null, correct: session.answered ? lastAnswer.correct : null })}</section>`;
   elements.exerciseContent.innerHTML = `
     <div class="staff-stage">
       <div class="staff-toolbar"><span class="staff-caption">Clé de Fa · ${escapeHtml(profile.longLabel)}</span><button class="listen-button" data-action="listen">${icon('volume')} Écouter <kbd>L</kbd></button></div>
@@ -325,10 +295,8 @@ function renderExercise() {
       <div class="staff-bottom"><span>Do4 = do central</span><button class="hint-button" data-action="hint" ${session.answered ? 'disabled' : ''}>${icon('bulb')} Indice <kbd>H</kbd></button></div>
       ${session.hint ? `<div class="hint-box">${icon('bulb')}<span>${escapeHtml(staffHint(note))}</span></div>` : ''}
     </div>
+    <div class="question-row"><div class="question-copy"><h3>Quelle est cette note ?</h3><p>${settings.level === 'advanced' ? 'Choisis la touche correspondant à la note, altération comprise.' : 'Choisis la touche du piano correspondant à la note.'}</p></div><span class="key-hint">Clique une touche</span></div>
     ${pianoPanel}
-    <div class="question-row"><div class="question-copy"><h3>Quelle est cette note ?</h3><p>${settings.level === 'advanced' ? 'Choisis son nom et son altération en français.' : 'Choisis son nom dans la nomenclature française.'}</p></div><span class="key-hint">Touches 1 à 7</span></div>
-    ${renderAccidentalPicker()}
-    ${renderAnswerButtons(note)}
     ${renderFeedback(note)}`;
   updateSessionStats();
 }
@@ -376,12 +344,12 @@ function recordAnswer(note, correct) {
   saveState();
 }
 
-function submitAnswer(name) {
-  if (!session || session.finished || session.answered || !NOTE_NAMES.includes(name)) return;
+function submitAnswer(answerNote) {
+  if (!session || session.finished || session.answered || !isValidNote(answerNote)) return;
   void unlockAudio();
   const note = currentNote();
-  const answer = { name, accidental: settings.level === 'advanced' ? session.accidental : 0 };
-  const correct = isAnswerCorrect(note, answer, LEVELS[settings.level].accidentals);
+  const answer = { ...answerNote };
+  const correct = isSamePitch(note, answer);
   session.answered = true;
   session.selected = answer;
   session.answers.push({
@@ -394,6 +362,7 @@ function submitAnswer(name) {
   recordAnswer(note, correct);
   playFeedback(correct);
   renderAll();
+  void playNote(answer);
 }
 
 function nextNote() {
@@ -406,7 +375,6 @@ function nextNote() {
   session.index += 1;
   session.answered = false;
   session.selected = null;
-  session.accidental = 0;
   session.hint = false;
   session.noteStartedAt = Date.now();
   renderAll();
@@ -428,7 +396,6 @@ function startSession(pool = null, weights = {}) {
     answers: [],
     answered: false,
     selected: null,
-    accidental: 0,
     hint: false,
     finished: false,
     startedAt: Date.now(),
@@ -650,6 +617,7 @@ async function unlockAudio(showErrors = false) {
 }
 
 function highlightPlayedKey(note) {
+  if (session && !session.answered && !session.finished) return;
   document.querySelectorAll('.piano-key.is-playing').forEach((key) => key.classList.remove('is-playing'));
   const key = document.querySelector(`.piano-key[data-midi="${midiNumber(note)}"]`);
   if (!key) return;
@@ -713,9 +681,11 @@ function closeSettings() {
 
 function handleAction(action, button) {
   switch (action) {
-    case 'answer':
-      submitAnswer(button.dataset.note);
+    case 'answer-key': {
+      const midi = Number(button.dataset.midi);
+      if (Number.isInteger(midi) && midi >= 0 && midi <= 127) submitAnswer(noteFromMidi(midi));
       break;
+    }
     case 'next':
       nextNote();
       break;
@@ -736,12 +706,6 @@ function handleAction(action, button) {
       if (Number.isInteger(midi) && midi >= 0 && midi <= 127) void playNote(noteFromMidi(midi));
       break;
     }
-    case 'accidental':
-      if (session && !session.answered) {
-        session.accidental = Number(button.dataset.value);
-        renderExercise();
-      }
-      break;
     case 'restart':
       startSession();
       break;
@@ -801,17 +765,6 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (currentView !== 'training' || !session) return;
-  if (/^[1-7]$/.test(event.key) && !session.answered && !session.finished) {
-    event.preventDefault();
-    submitAnswer(NOTE_NAMES[Number(event.key) - 1]);
-    return;
-  }
-  if (settings.level === 'advanced' && ['8', '9', '0'].includes(event.key) && !session.answered && !session.finished) {
-    event.preventDefault();
-    session.accidental = { '8': 0, '9': 1, '0': -1 }[event.key];
-    renderExercise();
-    return;
-  }
   if (event.key.toLowerCase() === 'h' && !session.answered && !session.finished) {
     event.preventDefault();
     session.hint = true;

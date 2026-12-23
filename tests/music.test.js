@@ -14,6 +14,7 @@ import {
   getStaffReferenceNotes,
   isAnswerCorrect,
   isOnLine,
+  isSamePitch,
   ledgerLineSteps,
   makeNote,
   midiNumber,
@@ -126,6 +127,15 @@ test('la correction tient compte de l’altération seulement au niveau avancé'
   assert.equal(isAnswerCorrect(note, { name: 'Fa', accidental: 0 }, true), false);
   assert.equal(isAnswerCorrect(note, { name: 'Fa', accidental: 1 }, true), true);
   assert.equal(isAnswerCorrect(note, { name: 'Sol', accidental: 1 }, true), false);
+});
+
+test('les enharmonies sur la même touche de piano sont acceptées', () => {
+  const sharp = makeNote('Do', 4, 1);
+  const flat = makeNote('Ré', 4, -1);
+  assert.equal(midiNumber(sharp), 61);
+  assert.equal(midiNumber(flat), 61);
+  assert.equal(isSamePitch(sharp, flat), true);
+  assert.equal(isSamePitch(sharp, makeNote('Do', 4)), false);
 });
 
 test('une session a la longueur demandée et évite les répétitions immédiates', () => {

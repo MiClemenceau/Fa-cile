@@ -110,6 +110,10 @@ export function midiNumber(note) {
   return (note.octave + 1) * 12 + PITCH_CLASS_BY_NAME[STEP_BY_NAME[note.name]] + note.accidental;
 }
 
+export function isSamePitch(a, b) {
+  return midiNumber(a) === midiNumber(b);
+}
+
 export function frequency(note) {
   return 440 * 2 ** ((midiNumber(note) - 69) / 12);
 }
