@@ -869,6 +869,41 @@ strong {
   box-shadow: 0 3px 0 #4c3bb5;
 }
 
+.piano-panel.is-answering .piano-panel-heading span:last-child {
+  color: var(--primary-dark);
+}
+
+.piano-key.is-selected {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.piano-white.is-correct {
+  color: #147a5d;
+  background: linear-gradient(180deg, #e9f8f2, #bce8d8);
+  border-color: #69bfa4;
+}
+
+.piano-black.is-correct {
+  background: linear-gradient(180deg, #2db48a, #147a5d);
+  border-color: #147a5d;
+}
+
+.piano-white.is-wrong {
+  color: #b84551;
+  background: var(--danger-soft);
+  border-color: #efb9bf;
+}
+
+.piano-black.is-wrong {
+  background: linear-gradient(180deg, #e77b85, #b84551);
+  border-color: #b84551;
+}
+
+.piano-key.is-wrong {
+  box-shadow: 0 0 0 3px rgba(217, 93, 104, 0.35), 0 3px 0 rgba(217, 93, 104, 0.35);
+}
+
 .piano-key.is-playing {
   filter: brightness(1.12);
   box-shadow: 0 0 0 3px rgba(255, 138, 102, 0.45), 0 3px 0 rgba(217, 93, 104, 0.35);

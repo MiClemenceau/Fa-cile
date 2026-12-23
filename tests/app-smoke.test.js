@@ -20,7 +20,7 @@ function createElement(selector) {
   };
 }
 
-test('l’application affiche le clavier après la réponse et joue les notes', async (t) => {
+test('l’application fait répondre sur le clavier dès le début puis joue les notes', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const elements = new Map();
   const listeners = {};
@@ -86,15 +86,24 @@ test('l’application affiche le clavier après la réponse et joue les notes', 
   await import('../src/app.js');
   await flushPromises();
 
-  assert.match(element('#exercise-content').innerHTML, /answer-button/);
-  assert.match(element('#exercise-content').innerHTML, /data-upper-dot-y/);
+  const initialHtml = element('#exercise-content').innerHTML;
+  assert.doesNotMatch(initialHtml, /class="answer-button/);
+  assert.doesNotMatch(initialHtml, /accidental-picker/);
+  assert.match(initialHtml, /data-upper-dot-y/);
   assert.match(element('#guide-staff').innerHTML, /guide-note/);
   assert.match(element('#guide-staff').innerHTML, /data-lower-dot-y/);
   assert.equal(element('#french-scale').textContent, 'do – ré – mi – fa – sol – la – si – do');
   assert.match(element('#progress-content').innerHTML, /Notes travaillées/);
   assert.equal(element('#session-counter').textContent, 'Note 1 sur 10');
-  assert.doesNotMatch(element('#exercise-content').innerHTML, /piano-keyboard/);
-  assert.doesNotMatch(element('#exercise-content').innerHTML, /data-action="play-key"/);
+  assert.match(initialHtml, /piano-keyboard/);
+  assert.match(initialHtml, /Mi2 \(basse\) → Fa4 \(baryton\)/);
+  assert.match(initialHtml, /data-action="answer-key"/);
+  assert.doesNotMatch(initialHtml, /data-action="play-key"/);
+  assert.equal((initialHtml.match(/data-action="answer-key"/g) || []).length, 26);
+  assert.equal((initialHtml.match(/piano-key piano-white/g) || []).length, 16);
+  assert.equal((initialHtml.match(/piano-key piano-black/g) || []).length, 10);
+  assert.equal((initialHtml.match(/piano-key piano-(?:white|black) is-current/g) || []).length, 0);
+  assert.doesNotMatch(initialHtml, /is-playing/);
   assert.equal(audioContexts.length, 1);
   assert.equal(audioContexts[0].oscillators.length, 0);
   assert.match(element('#toast').textContent, /chaque nouvelle note/);
@@ -104,7 +113,7 @@ test('l’application affiche le clavier après la réponse et joue les notes', 
     listeners.click({ target: { closest: (selector) => selector === '[data-action]' ? button : null } });
   };
   allowResume = true;
-  clickAction('answer', { note: 'Do' });
+  clickAction('answer-key', { midi: '60' });
   assert.match(element('#exercise-content').innerHTML, /feedback (success|error)/);
   assert.equal(saved.at(-1).value.stats.total, 1);
   await flushPromises();
@@ -112,9 +121,12 @@ test('l’application affiche le clavier après la réponse et joue les notes', 
   const answeredHtml = element('#exercise-content').innerHTML;
   assert.match(answeredHtml, /piano-keyboard/);
   assert.match(answeredHtml, /data-action="play-key"/);
+  assert.doesNotMatch(answeredHtml, /data-action="answer-key"/);
+  assert.doesNotMatch(answeredHtml, /class="answer-button/);
   assert.equal((answeredHtml.match(/piano-key piano-white/g) || []).length, 16);
   assert.equal((answeredHtml.match(/piano-key piano-black/g) || []).length, 10);
   assert.equal((answeredHtml.match(/piano-key piano-(?:white|black) is-current/g) || []).length, 1);
+  assert.equal((answeredHtml.match(/is-selected/g) || []).length, 1);
 
   const oscillatorsBeforeKey = audioContexts[0].oscillators.length;
   clickAction('play-key', { midi: '60' });
@@ -127,7 +139,10 @@ test('l’application affiche le clavier après la réponse et joue les notes', 
   await flushPromises();
   assert.equal(element('#session-counter').textContent, 'Note 2 sur 10');
   assert.doesNotMatch(element('#exercise-content').innerHTML, /feedback (success|error)/);
-  assert.doesNotMatch(element('#exercise-content').innerHTML, /piano-keyboard/);
+  assert.match(element('#exercise-content').innerHTML, /piano-keyboard/);
+  assert.match(element('#exercise-content').innerHTML, /data-action="answer-key"/);
+  assert.doesNotMatch(element('#exercise-content').innerHTML, /piano-key piano-(?:white|black) is-current/);
+  assert.doesNotMatch(element('#exercise-content').innerHTML, /is-playing/);
   assert.ok(audioContexts[0].oscillators.length >= oscillatorsBeforeAuto + 8);
 
   const oscillatorsBefore = audioContexts[0].oscillators.length;
