@@ -11,7 +11,8 @@ Application web autonome pour apprendre à lire à vue les notes en clé de Fa, 
 - Sessions de 5, 10 ou 20 notes, correction immédiate, indices et écoute synthétisée avec Web Audio.
 - Fréquences réelles à partir de Mi2, sans transposition, avec un timbre de grand piano synthétisé, des harmoniques légèrement inharmoniques et un sustain d’environ 1,5 seconde.
 - Lecture automatique de chaque nouvelle note après le premier geste qui débloque l’audio, avec réécoute manuelle et messages explicites si le son est bloqué.
-- Clavier piano interactif de Mi2 (basse) à Fa4 (baryton), visible dès le début et utilisé pour répondre : la cible reste masquée avant la réponse, puis la bonne touche et le choix sont surlignés.
+- Clavier piano interactif de Mi2 (basse) à Fa4 (baryton), visible dès le début et utilisé pour répondre : la cible et les noms des touches restent masqués avant la réponse, puis la bonne touche, le choix et les noms sont affichés.
+- Interface mobile compactée pour garder le bouton de note suivante proche du clavier.
 - La sonorité piano est synthétisée avec Web Audio ; aucun sample Bösendorfer n’est inclus.
 - Réponses directement sur les touches du piano au clic, au toucher ou avec Tab puis Entrée ; H pour un indice, L pour écouter et Entrée pour continuer.
 - Aux niveaux avec altérations, les touches noires répondent aux dièses et bémols ; les enharmonies sont acceptées sur la même touche grâce à la comparaison MIDI.

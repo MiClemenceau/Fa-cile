@@ -247,7 +247,6 @@ function renderPianoKeyboard(activeNote, { answering = false, selectedNote = nul
   const activeMidi = answering ? null : midiNumber(activeNote);
   const selectedMidi = selectedNote ? midiNumber(selectedNote) : null;
   const action = answering ? 'answer-key' : 'play-key';
-  const actionLabel = answering ? 'Répondre' : 'Écouter';
   const whiteWidth = 100 / whiteKeys.length;
   const classes = (type, midi) => {
     const values = [`piano-key piano-${type}`];
@@ -255,13 +254,17 @@ function renderPianoKeyboard(activeNote, { answering = false, selectedNote = nul
     if (midi === selectedMidi) values.push('is-selected', correct ? 'is-correct' : 'is-wrong');
     return values.join(' ');
   };
-  const attributes = (note, midi) => `data-action="${action}" data-midi="${midi}" aria-label="${actionLabel} ${escapeHtml(spokenNoteLabel(note))}" aria-pressed="${midi === activeMidi || midi === selectedMidi}"`;
-  const whiteHtml = whiteKeys.map(({ note, midi }) => `<button type="button" class="${classes('white', midi)}" ${attributes(note, midi)}><span>${escapeHtml(note.name)}</span><small>${note.octave}</small></button>`).join('');
+  const attributes = (note, midi) => {
+    const label = answering ? `Touche ${midi - keys[0].midi + 1}` : `Écouter ${spokenNoteLabel(note)}`;
+    return `data-action="${action}" data-midi="${midi}" aria-label="${escapeHtml(label)}" aria-pressed="${midi === activeMidi || midi === selectedMidi}"`;
+  };
+  const keyLabel = (note, black = false) => answering ? '' : `<span${black ? ' class="piano-black-note"' : ''}>${escapeHtml(noteLabel(note, false))}</span><small>${note.octave}</small>`;
+  const whiteHtml = whiteKeys.map(({ note, midi }) => `<button type="button" class="${classes('white', midi)}" ${attributes(note, midi)}>${keyLabel(note)}</button>`).join('');
   const blackHtml = keys.filter((key) => key.black).map(({ note, midi }) => {
     const whiteBefore = whiteKeys.filter((key) => key.midi < midi).length;
     const left = Number((whiteBefore * whiteWidth).toFixed(3));
     const width = Number((whiteWidth * 0.62).toFixed(3));
-    return `<button type="button" class="${classes('black', midi)}" style="left:${left}%;width:${width}%" ${attributes(note, midi)}></button>`;
+    return `<button type="button" class="${classes('black', midi)}" style="left:${left}%;width:${width}%" ${attributes(note, midi)}>${keyLabel(note, true)}</button>`;
   }).join('');
   return `<div class="piano-scroll"><div class="piano-keyboard"><div class="piano-white-keys" style="grid-template-columns:repeat(${whiteKeys.length},1fr)">${whiteHtml}</div>${blackHtml}</div></div>`;
 }
