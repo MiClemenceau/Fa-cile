@@ -851,12 +851,34 @@ strong {
   position: absolute;
   top: 0;
   z-index: 2;
+  display: flex;
   height: 62%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-bottom: 7px;
+  color: #fff;
   background: linear-gradient(180deg, #3b4358, #171e30);
   border: 1px solid #11182a;
   border-radius: 0 0 5px 5px;
   box-shadow: 0 3px 0 #0e1524;
   transform: translateX(-50%);
+}
+
+.piano-black span {
+  font-size: 6px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.piano-black small {
+  color: #d9dde8;
+  font-size: 6px;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .piano-black:hover {
@@ -3098,6 +3120,212 @@ kbd {
 
   .piano-white span {
     font-size: 8px;
+  }
+}
+
+@media (max-width: 680px) {
+  .sidebar {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .brand-mark span {
+    font-size: 26px;
+  }
+
+  .brand-copy strong {
+    font-size: 18px;
+  }
+
+  .main-nav {
+    gap: 3px;
+    padding-top: 6px;
+  }
+
+  .main-nav .nav-item {
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: 10px;
+  }
+
+  .topbar {
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px 8px;
+  }
+
+  .eyebrow {
+    display: none;
+  }
+
+  .page-heading h1 {
+    font-size: 20px;
+  }
+
+  .topbar-actions {
+    gap: 5px;
+  }
+
+  .streak-pill {
+    min-height: 34px;
+    padding: 5px 8px;
+  }
+
+  .icon-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .main-content {
+    padding: 0 10px 20px;
+  }
+
+  .exercise-card {
+    padding: 12px 12px 12px;
+    border-radius: 14px;
+  }
+
+  .exercise-topline .section-kicker {
+    display: none;
+  }
+
+  .exercise-topline h2 {
+    margin-top: 0;
+    font-size: 16px;
+  }
+
+  .level-badge {
+    min-height: 24px;
+    padding: 4px 8px;
+    font-size: 9px;
+  }
+
+  .session-line {
+    gap: 8px;
+    margin: 10px 0 12px;
+    font-size: 9px;
+  }
+
+  .staff-toolbar,
+  .staff-bottom {
+    padding: 6px 9px;
+  }
+
+  .staff-bottom {
+    min-height: 32px;
+  }
+
+  .staff-wrap,
+  .staff-svg {
+    min-height: 120px;
+  }
+
+  .staff-svg {
+    max-height: 140px;
+  }
+
+  .listen-button,
+  .hint-button {
+    padding: 4px 7px;
+  }
+
+  .question-row {
+    align-items: center;
+    margin: 10px 0 8px;
+  }
+
+  .question-copy h3 {
+    font-size: 14px;
+  }
+
+  .question-copy p {
+    margin-top: 2px;
+    font-size: 10px;
+  }
+
+  .piano-panel {
+    padding: 8px 6px 6px;
+    margin-top: 8px;
+  }
+
+  .piano-panel-heading {
+    margin-bottom: 6px;
+    font-size: 8px;
+  }
+
+  .piano-panel-heading span:last-child {
+    display: none;
+  }
+
+  .piano-scroll {
+    padding: 2px 2px 5px;
+  }
+
+  .piano-keyboard {
+    height: 96px;
+  }
+
+  .piano-white {
+    gap: 1px;
+    padding-bottom: 6px;
+  }
+
+  .piano-white span,
+  .piano-white small {
+    font-size: 7px;
+  }
+
+  .piano-black {
+    gap: 1px;
+    padding-bottom: 5px;
+  }
+
+  .piano-black span,
+  .piano-black small {
+    font-size: 5px;
+  }
+
+  .exercise-actions {
+    display: none;
+  }
+
+  .feedback {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-top: 8px;
+  }
+
+  .feedback-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .feedback-copy {
+    padding-top: 0;
+  }
+
+  .feedback-copy strong {
+    margin-bottom: 2px;
+    font-size: 11px;
+  }
+
+  .feedback-copy p {
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  .feedback .button {
+    width: auto;
+    min-height: 32px;
+    padding: 6px 8px;
+    font-size: 9px;
   }
 }
 
