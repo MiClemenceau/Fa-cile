@@ -317,6 +317,7 @@ function renderExercise() {
   elements.sessionCounter.textContent = `Note ${session.index + 1} sur ${total}`;
   elements.sessionProgress.style.width = `${((session.index + (session.answered ? 1 : 0)) / total) * 100}%`;
   elements.sessionScore.textContent = `${correct} ${plural(correct, 'bonne réponse', 'bonnes réponses')}`;
+  const pianoPanel = session.answered ? `<section class="piano-panel" aria-label="Clavier de piano"><div class="piano-panel-heading"><span>Clavier · Mi2 – Fa4</span><span>Fréquences réelles · timbre grand piano synthétisé</span></div>${renderPianoKeyboard(note)}</section>` : '';
   elements.exerciseContent.innerHTML = `
     <div class="staff-stage">
       <div class="staff-toolbar"><span class="staff-caption">Clé de Fa · ${escapeHtml(profile.longLabel)}</span><button class="listen-button" data-action="listen">${icon('volume')} Écouter <kbd>L</kbd></button></div>
@@ -324,10 +325,7 @@ function renderExercise() {
       <div class="staff-bottom"><span>Do4 = do central</span><button class="hint-button" data-action="hint" ${session.answered ? 'disabled' : ''}>${icon('bulb')} Indice <kbd>H</kbd></button></div>
       ${session.hint ? `<div class="hint-box">${icon('bulb')}<span>${escapeHtml(staffHint(note))}</span></div>` : ''}
     </div>
-    <section class="piano-panel" aria-label="Clavier de piano">
-      <div class="piano-panel-heading"><span>Clavier · Mi2 – Fa4</span><span>Fréquences réelles · timbre grand piano synthétisé</span></div>
-      ${renderPianoKeyboard(note)}
-    </section>
+    ${pianoPanel}
     <div class="question-row"><div class="question-copy"><h3>Quelle est cette note ?</h3><p>${settings.level === 'advanced' ? 'Choisis son nom et son altération en français.' : 'Choisis son nom dans la nomenclature française.'}</p></div><span class="key-hint">Touches 1 à 7</span></div>
     ${renderAccidentalPicker()}
     ${renderAnswerButtons(note)}
